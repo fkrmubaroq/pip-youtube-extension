@@ -1,0 +1,37 @@
+#pip-youtube-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 100%;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  vertical-align: top;
+  opacity: 0.9;
+}
+
+#pip-youtube-toggle-button:hover,
+#pip-youtube-toggle-button:focus-visible {
+  opacity: 1;
+}
+
+#pip-youtube-toggle-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+  border-radius: 4px;
+}
+
+#pip-youtube-toggle-button svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+#pip-youtube-toggle-button[data-active='true'] {
+  color: #ff4e45;
+}
