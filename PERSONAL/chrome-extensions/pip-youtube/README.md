@@ -5,11 +5,11 @@ Ekstensi Chrome pribadi yang memunculkan video YouTube di jendela Picture-in-Pic
 ## Fitur
 
 - **PiP otomatis** — saat video diputar dan bersuara, jendela PiP muncul ketika tab YouTube tersembunyi (pindah tab, minimize Chrome, atau tertimpa jendela lain). Aktif secara default setelah izin Chrome diberikan.
-- **Tombol PiP di player** — tombol tambahan di kontrol kanan player YouTube untuk membuka/menutup PiP secara manual, tetap berfungsi walaupun PiP otomatis dimatikan.
+- **Tombol PiP di player** — tombol tambahan di kontrol kanan player YouTube untuk membuka/menutup PiP secara manual; tetap berfungsi walaupun PiP otomatis dimatikan.
 - **Subtitle ikut pindah** — caption yang tampil di player (termasuk caption otomatis dan terjemahan otomatis) disalin ke bagian bawah video di jendela PiP. CC mati atau video tanpa caption tetap jalan tanpa teks.
 - **Kembali mulus** — menutup jendela PiP atau kembali ke tab YouTube mengembalikan video ke player dengan posisi putar yang sama, tanpa muat ulang.
 - **Ganti video** — saat video berganti lewat autoplay atau playlist, PiP mengikuti dan subtitle lama dibersihkan.
-- **Kontrol di jendela PiP** — tombol play/pause, mundur 1 detik (−1s), maju 1 detik (+1s), dan timeline track yang menampilkan progres serta bisa diklik/digeser untuk seek (keyboard: panah ±1 detik, Home, End). Tombol muncul saat kursor bergerak atau fokus keyboard, tersembunyi otomatis saat video diputar, dan tetap terlihat saat video dijeda; timeline dinonaktifkan untuk video live.
+- **Kontrol di jendela PiP** — satu bar kontrol berlatar gelap transparan berisi penampil waktu `15:45 / 20:20` (waktu saat ini / durasi) di pojok kiri, timeline track (progres + klik/geser untuk seek; keyboard: panah ±3 detik, Home, End), serta tombol play/pause, mundur 3 detik (−3s), dan maju 3 detik (+3s). Bar muncul saat kursor bergerak atau fokus keyboard, tersembunyi otomatis saat video diputar, dan tetap terlihat saat video dijeda; timeline dinonaktifkan untuk video live.
 - **Popup** — menampilkan sakelar PiP otomatis, status apakah tab aktif halaman tonton YouTube, dan status apakah jendela PiP sedang terbuka.
 
 ## Kebutuhan
@@ -55,7 +55,7 @@ pnpm typecheck   # tsc --noEmit
 1. Buka halaman tonton YouTube (`https://www.youtube.com/watch?v=...`) dan nyalakan CC bila ingin subtitle.
 2. Putar video.
 3. Pindah tab (atau minimize / tertimpa jendela lain). Saat pertama kali, izinkan PiP otomatis bila Chrome meminta.
-4. Di jendela PiP, gerakkan kursor untuk memunculkan tombol play/pause dan lompat −1s/+1s; geser timeline di tepi bawah untuk seek.
+4. Di jendela PiP, gerakkan kursor untuk memunculkan tombol play/pause dan lompat −3s/+3s; geser timeline di tepi bawah untuk seek.
 5. Tutup jendela PiP atau kembali ke tab YouTube untuk menonton di halaman.
 
 Kontrol di popup: sakelar **PiP otomatis** hanya mengatur pemicu otomatis; tombol PiP di player tetap berfungsi saat sakelar dimatikan.
@@ -79,7 +79,7 @@ src/
 │   │   ├── index.ts         # Media Session enterpictureinpicture, navigasi, status
 │   │   ├── pip.ts           # buka/tutup Document PiP, pindah & pulihkan video, ganti video
 │   │   ├── captions.ts      # penyalinan caption via MutationObserver + overlay PiP
-│   │   └── controls.ts      # tombol play/pause, lompat ±1 detik, dan timeline seek di jendela PiP
+│   │   └── controls.ts      # tombol play/pause, lompat ±3 detik, dan timeline seek di jendela PiP
 │   └── isolated/
 │       ├── index.ts         # jembatan pengaturan/status + jawab popup
 │       ├── player-button.ts # tombol PiP di kontrol player

@@ -32,7 +32,7 @@ Checklist implementasi untuk [PRD.md](./PRD.md). Urutan mengikuti tahapan di PRD
   - Halaman tidak perlu dimuat ulang dan kontrol player kembali sinkron.
 
 - [x] **Tombol PiP di player (F2)** (`src/content/isolated/player-button.ts`, `src/content/isolated/index.ts`, stylesheet)
-  - Tombol tersisip di kontrol player halaman tonton; klik membuka PiP, klik lagi menutupnya.
+  - Tombol tersisip di awal kontrol kanan player halaman tonton; klik membuka PiP, klik lagi menutupnya.
   - Status tombol mencerminkan PiP terbuka/tertutup dan tombol tetap ada setelah navigasi SPA YouTube.
 
 - [x] **Jembatan pengaturan & status** (`src/shared/messages.ts`, `src/shared/settings.ts`, wiring di content script terisolasi dan MAIN world)
@@ -53,8 +53,9 @@ Checklist implementasi untuk [PRD.md](./PRD.md). Urutan mengikuti tahapan di PRD
   - Sakelar tersimpan setelah popup ditutup dan dibuka ulang; HMR popup berjalan saat pengembangan.
 
 - [x] **Kontrol jendela PiP (F8)** (`src/content/main-world/controls.ts`, `src/content/main-world/pip.ts`, `src/content/main-world/controls.test.ts`)
-  - Jendela PiP menampilkan tombol play/pause, −1 detik, dan +1 detik; play/pause sinkron dengan status video; tombol lompat menggeser `currentTime` 1 detik dan dijepit di 0 dan durasi.
-  - Timeline track menampilkan progres putar dan bisa diklik/digeser untuk seek (keyboard: panah ±1 detik, Home, End); dinonaktifkan saat durasi tidak tersedia (live).
+  - Jendela PiP menampilkan tombol play/pause, −3 detik, dan +3 detik; play/pause sinkron dengan status video; tombol lompat menggeser `currentTime` 3 detik dan dijepit di 0 dan durasi.
+  - Penampil waktu di pojok kiri bar menampilkan `(waktu saat ini) / (durasi)` dengan format `menit:detik` (mis. `15:45 / 20:20`, atau dengan jam bila ≥ 1 jam) dan `--:--` saat durasi belum tersedia (live), ikut diperbarui saat `timeupdate` dan seek.
+  - Timeline track menampilkan progres putar dan bisa diklik/digeser untuk seek (keyboard: panah ±3 detik, Home, End); dinonaktifkan saat durasi tidak tersedia (live); timeline dan tombol dibungkus satu wrapper bar berlatar gelap transparan.
   - Kontrol tombol tampil saat pointer bergerak atau fokus keyboard, tersembunyi otomatis saat video diputar, tetap terlihat saat video dijeda; ikut terpasang ke video baru saat ganti video (F6) dan overlay subtitle tidak tertutup.
 
 - [x] **Manifest final & build produksi**
@@ -64,6 +65,6 @@ Checklist implementasi untuk [PRD.md](./PRD.md). Urutan mengikuti tahapan di PRD
 - [ ] **Uji manual F1–F8 di Chrome desktop 134+** (catat hasil lulus/gagal per kasus)
   - F1 diuji untuk tiga pemicu (pindah tab, minimize, tertimpa jendela lain), syarat video diputar + bersuara, dan kondisi default aktif setelah izin diberikan.
   - F2, F5, F6 (autoplay dan playlist) lulus; F3 diuji untuk CC manual, caption otomatis, dan terjemahan otomatis; F4 lulus untuk CC mati dan video tanpa caption; F7 menampilkan ketiga status dengan benar.
-  - F8 diuji: play/pause, −1s, +1s (termasuk batas awal/akhir video), timeline menampilkan progres dan bisa diklik/digeser untuk seek (keyboard panah/Home/End, live dinonaktifkan), kontrol tersembunyi saat diputar dan muncul saat pointer/fokus, serta tetap berfungsi setelah ganti video.
+  - F8 diuji: play/pause, −3s, +3s (termasuk batas awal/akhir video), penampil waktu kiri menampilkan `(waktu saat ini) / (durasi)` dengan format `menit:detik` dan `--:--` untuk live, timeline menampilkan progres dan bisa diklik/digeser untuk seek (keyboard panah/Home/End, live dinonaktifkan), kontrol tersembunyi saat diputar dan muncul saat pointer/fokus, serta tetap berfungsi setelah ganti video.
 
 - [ ] **Checkpoint akhir / definisi selesai** — seluruh F1–F8 lulus, build produksi sukses, dan tidak ada data yang dikirim keluar browser.

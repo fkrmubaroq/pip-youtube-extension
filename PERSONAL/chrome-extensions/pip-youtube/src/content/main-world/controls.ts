@@ -78,6 +78,14 @@ export function mountPipControls(pipDoc: Document, video: HTMLVideoElement): Pip
   layer.className = 'pip-control-layer'
   layer.dataset.visible = 'true'
 
+  const wrapper = pipDoc.createElement('div')
+  wrapper.className = 'pip-control-wrapper'
+
+  const timelineRow = pipDoc.createElement('div')
+  timelineRow.className = 'pip-timeline-row'
+  const timeDisplay = pipDoc.createElement('span')
+  timeDisplay.className = 'pip-time'
+
   const timeline = pipDoc.createElement('div')
   timeline.className = 'pip-timeline'
   timeline.tabIndex = 0
@@ -97,12 +105,14 @@ export function mountPipControls(pipDoc: Document, video: HTMLVideoElement): Pip
   const controlsBar = pipDoc.createElement('div')
   controlsBar.className = 'pip-controls'
 
-  const backButton = createButton(pipDoc, 'Mundur 1 detik', '−1s')
+  const backButton = createButton(pipDoc, 'Mundur 3 detik', '−3s')
   const playPauseButton = createButton(pipDoc, 'Jeda')
-  const forwardButton = createButton(pipDoc, 'Maju 1 detik', '+1s')
+  const forwardButton = createButton(pipDoc, 'Maju 3 detik', '+3s')
   playPauseButton.classList.add('pip-control-play-pause')
   controlsBar.append(backButton, playPauseButton, forwardButton)
-  layer.append(timeline, controlsBar)
+  timelineRow.append(timeDisplay, timeline)
+  wrapper.append(timelineRow, controlsBar)
+  layer.append(wrapper)
 
   let hideTimer: ReturnType<typeof setTimeout> | null = null
   let scrubbing = false
@@ -116,24 +126,25 @@ export function mountPipControls(pipDoc: Document, video: HTMLVideoElement): Pip
     timeline.dataset.disabled = disabled ? 'true' : 'false'
     timeline.setAttribute('aria-disabled', disabled ? 'true' : 'false')
     timeline.setAttribute('aria-valuemax', String(duration))
-    timeline.setAttribute('aria-valuenow', String(current))
+    timeline.setAttribute('aria-valuenow', disabled ? '0' : String(current))
     timeline.setAttribute(
       'aria-valuetext',
       disabled ? 'Durasi belum tersedia' : `${formatTime(current)} / ${formatTime(duration)}`,
     )
     const percent = disabled ? 0 : clamp(current / duration, 0, 1) * 100
     timelineProgress.style.width = `${percent}%`
+    timeDisplay.textContent = `${formatTime(current)} / ${disabled ? '--:--' : formatTime(duration)}`
   }
 
   const syncTimeline = () => {
     if (scrubbing) return
     const duration = getDuration()
+    const current = Number.isFinite(video.currentTime) ? Math.max(0, video.currentTime) : 0
     if (duration <= 0) {
-      renderTimeline(0, 0)
+      renderTimeline(current, 0)
       return
     }
-    const current = Number.isFinite(video.currentTime) ? clamp(video.currentTime, 0, duration) : 0
-    renderTimeline(current, duration)
+    renderTimeline(clamp(current, 0, duration), duration)
   }
 
   const seekToTime = (seconds: number) => {
@@ -153,13 +164,13 @@ export function mountPipControls(pipDoc: Document, video: HTMLVideoElement): Pip
 
   const scheduleHide = () => {
     clearHideTimer()
-    if (video.paused) {
+    if (video.paused || scrubbing) {
       layer.dataset.visible = 'true'
       return
     }
     hideTimer = setTimeout(() => {
       hideTimer = null
-      if (!video.paused) layer.dataset.visible = 'false'
+      if (!video.paused && !scrubbing) layer.dataset.visible = 'false'
     }, AUTO_HIDE_DELAY_MS)
   }
 
@@ -178,13 +189,13 @@ export function mountPipControls(pipDoc: Document, video: HTMLVideoElement): Pip
   }
 
   const onBackClick = () => {
-    seekVideoBy(video, -1)
+    seekVideoBy(video, -3)
     syncTimeline()
     show()
   }
 
   const onForwardClick = () => {
-    seekVideoBy(video, 1)
+    seekVideoBy(video, 3)
     syncTimeline()
     show()
   }
@@ -263,11 +274,11 @@ export function mountPipControls(pipDoc: Document, video: HTMLVideoElement): Pip
     switch (event.key) {
       case 'ArrowLeft':
       case 'ArrowDown':
-        seekToTime(current - 1)
+        seekToTime(current - 3)
         break
       case 'ArrowRight':
       case 'ArrowUp':
-        seekToTime(current + 1)
+        seekToTime(current + 3)
         break
       case 'Home':
         seekToTime(0)

@@ -83,9 +83,13 @@ describe('mountPipControls', () => {
     const pipDoc = createPipDoc()
     const handle = mountPipControls(pipDoc, video)
 
+    const wrapper = handle.element.querySelector('.pip-control-wrapper') as HTMLElement
+    expect(wrapper).not.toBeNull()
+    expect(wrapper.querySelector('.pip-timeline')).not.toBeNull()
+    expect(wrapper.querySelectorAll('.pip-control-button')).toHaveLength(3)
     expect(handle.element.querySelectorAll('.pip-control-button')).toHaveLength(3)
-    expect(handle.element.querySelector('button[aria-label="Mundur 1 detik"]')?.textContent).toBe('−1s')
-    expect(handle.element.querySelector('button[aria-label="Maju 1 detik"]')?.textContent).toBe('+1s')
+    expect(handle.element.querySelector('button[aria-label="Mundur 3 detik"]')?.textContent).toBe('−3s')
+    expect(handle.element.querySelector('button[aria-label="Maju 3 detik"]')?.textContent).toBe('+3s')
     expect(handle.element.querySelector('button[aria-label="Jeda"]')).not.toBeNull()
     expect(handle.element.querySelector('button[aria-label="Jeda"] svg')).not.toBeNull()
 
@@ -112,20 +116,20 @@ describe('mountPipControls', () => {
     handle.destroy()
   })
 
-  it('tombol −1s dan +1s menggeser currentTime video', () => {
+  it('tombol −3s dan +3s menggeser currentTime video', () => {
     const { video } = createVideoStub({ currentTime: 5, duration: 10 })
     const pipDoc = createPipDoc()
     const handle = mountPipControls(pipDoc, video)
     pipDoc.body.appendChild(handle.element)
 
-    findButton(pipDoc, 'Mundur 1 detik').click()
-    expect(video.currentTime).toBe(4)
+    findButton(pipDoc, 'Mundur 3 detik').click()
+    expect(video.currentTime).toBe(2)
 
-    findButton(pipDoc, 'Maju 1 detik').click()
+    findButton(pipDoc, 'Maju 3 detik').click()
     expect(video.currentTime).toBe(5)
 
-    findButton(pipDoc, 'Maju 1 detik').click()
-    expect(video.currentTime).toBe(6)
+    findButton(pipDoc, 'Maju 3 detik').click()
+    expect(video.currentTime).toBe(8)
 
     handle.destroy()
   })
@@ -175,6 +179,7 @@ describe('mountPipControls', () => {
     const handle = mountPipControls(pipDoc, stub.video)
     const timeline = handle.element.querySelector('.pip-timeline') as HTMLElement
     const progress = handle.element.querySelector('.pip-timeline-progress') as HTMLElement
+    const timeDisplay = handle.element.querySelector('.pip-time') as HTMLElement
 
     expect(timeline.getAttribute('role')).toBe('slider')
     expect(timeline.getAttribute('aria-valuemin')).toBe('0')
@@ -182,11 +187,37 @@ describe('mountPipControls', () => {
     expect(timeline.getAttribute('aria-valuenow')).toBe('5')
     expect(timeline.getAttribute('aria-valuetext')).toBe('0:05 / 0:10')
     expect(progress.style.width).toBe('50%')
+    expect(timeDisplay.textContent).toBe('0:05 / 0:10')
 
     stub.setTime(8)
     stub.video.dispatchEvent(new Event('timeupdate'))
     expect(progress.style.width).toBe('80%')
     expect(timeline.getAttribute('aria-valuenow')).toBe('8')
+    expect(timeDisplay.textContent).toBe('0:08 / 0:10')
+
+    handle.destroy()
+  })
+
+  it('menampilkan waktu saat ini / durasi dengan format menit:detik di kiri', () => {
+    const stub = createVideoStub({ paused: false, currentTime: 945, duration: 1220 })
+    const pipDoc = createPipDoc()
+    const handle = mountPipControls(pipDoc, stub.video)
+    const timeDisplay = handle.element.querySelector('.pip-time') as HTMLElement
+    const timelineRow = handle.element.querySelector('.pip-timeline-row') as HTMLElement
+
+    expect(timelineRow.firstElementChild).toBe(timeDisplay)
+    expect(timeDisplay.textContent).toBe('15:45 / 20:20')
+
+    handle.destroy()
+  })
+
+  it('menampilkan jam saat durasi satu jam atau lebih', () => {
+    const stub = createVideoStub({ paused: false, currentTime: 3725, duration: 7500 })
+    const pipDoc = createPipDoc()
+    const handle = mountPipControls(pipDoc, stub.video)
+    const timeDisplay = handle.element.querySelector('.pip-time') as HTMLElement
+
+    expect(timeDisplay.textContent).toBe('1:02:05 / 2:05:00')
 
     handle.destroy()
   })
@@ -206,6 +237,7 @@ describe('mountPipControls', () => {
     expect(handle.element.querySelector('.pip-timeline-progress')?.getAttribute('style')).toBe(
       'width: 0%;',
     )
+    expect(handle.element.querySelector('.pip-time')?.textContent).toBe('0:05 / --:--')
 
     timeline.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     expect(stub.video.currentTime).toBe(5)
@@ -221,8 +253,8 @@ describe('mountPipControls', () => {
     const progress = handle.element.querySelector('.pip-timeline-progress') as HTMLElement
 
     timeline.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
-    expect(stub.video.currentTime).toBe(6)
-    expect(progress.style.width).toBe('60%')
+    expect(stub.video.currentTime).toBe(8)
+    expect(progress.style.width).toBe('80%')
 
     timeline.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
     expect(stub.video.currentTime).toBe(5)

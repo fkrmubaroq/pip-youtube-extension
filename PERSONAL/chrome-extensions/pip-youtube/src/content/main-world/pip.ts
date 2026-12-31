@@ -53,7 +53,7 @@ html, body {
 .pip-captions {
   position: absolute;
   left: 50%;
-  bottom: 72px;
+  bottom: 86px;
   transform: translateX(-50%);
   display: none;
   max-width: 92%;
@@ -79,18 +79,49 @@ html, body {
   z-index: 2;
   pointer-events: none;
 }
-.pip-timeline {
+.pip-control-wrapper {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   display: flex;
-  align-items: flex-end;
-  height: 18px;
-  padding: 0 8px 5px;
-  box-sizing: border-box;
-  cursor: pointer;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-family: Roboto, Arial, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.pip-control-layer[data-visible='true'] .pip-control-wrapper {
+  opacity: 1;
   pointer-events: auto;
+}
+.pip-timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pip-time {
+  flex: 0 0 auto;
+  color: #fff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  opacity: 0.9;
+  white-space: nowrap;
+  user-select: none;
+}
+.pip-timeline {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 16px;
+  cursor: pointer;
   touch-action: none;
 }
 .pip-timeline[data-disabled='true'] {
@@ -125,25 +156,10 @@ html, body {
   background: #ff4e45;
 }
 .pip-controls {
-  position: absolute;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
-  border-radius: 999px;
-  background: rgba(8, 8, 8, 0.72);
-  color: #fff;
-  font-family: Roboto, Arial, sans-serif;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-.pip-control-layer[data-visible='true'] .pip-controls {
-  opacity: 1;
-  pointer-events: auto;
+  justify-content: center;
+  gap: 6px;
 }
 .pip-control-button {
   display: inline-flex;

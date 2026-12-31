@@ -4,7 +4,7 @@ export default defineManifest<string>({
   manifest_version: 3,
   name: 'PiP YouTube dengan Subtitle',
   short_name: 'PiP YouTube',
-  version: '0.1.0',
+  version: '0.2.0',
   description: 'Tampilkan video YouTube beserta subtitlenya di jendela Picture-in-Picture.',
   minimum_chrome_version: '134',
   permissions: ['storage'],
